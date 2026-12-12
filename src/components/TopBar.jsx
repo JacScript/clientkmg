@@ -47,12 +47,12 @@ const TopBar = () => {
   }, [locations.length]);
 
   return (
-    <header className="w-full h-40 fixed top-0 left-0 right-0 z-20 bg-white">
+    <header className="w-full h-27 fixed top-0 left-0 right-0 z-20 bg-white">
       {/* Top of the nav bar */}
       <div className="w-full h-1/3 bg-blue-400 ">
         {/* Dot grid background */}
         <div className="absolute w-full h-full">
-          <DotGrid />
+          <DotGrid className="w-full h-full" />
         </div>
         <div className="lg:w-full xl:w-3/4 mx-auto opacity-100 h-full px-6 flex items-center justify-end md:justify-between">
           {/* left side of the top of the nav bar*/}
