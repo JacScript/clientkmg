@@ -8,7 +8,8 @@ export const isPathActive = (pathname, path) =>
   path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
 
 /**
- * Reusable nav dropdown.
+ * Reusable nav dropdown. Works with React Router v5 and v6
+ * (active state is computed here, not via NavLink render props).
  *
  * Props:
  *  - title:      trigger label
@@ -24,6 +25,7 @@ export default function NavDropdown({ title, items = [], variant = "desktop", on
   const triggerRef = useRef(null);
   const itemRefs = useRef([]);
   const closeTimer = useRef(null);
+  const lastPointerType = useRef(null);
   const panelId = useId();
 
   const isActive = items.some((item) => isPathActive(pathname, item.path));
@@ -58,7 +60,7 @@ export default function NavDropdown({ title, items = [], variant = "desktop", on
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
-  /* ---------- hover (mouse only, so taps on touch screens don't double-toggle) ---------- */
+  /* ---------- hover (mouse only) ---------- */
   const onPointerEnter = (e) => {
     if (!isDesktop || e.pointerType !== "mouse") return;
     clearTimeout(closeTimer.current);
@@ -67,6 +69,18 @@ export default function NavDropdown({ title, items = [], variant = "desktop", on
   const onPointerLeave = (e) => {
     if (!isDesktop || e.pointerType !== "mouse") return;
     closeTimer.current = setTimeout(() => setOpen(false), 160);
+  };
+
+  /* ---------- trigger click ---------- */
+  // Mouse: hover already opened it, so a click keeps it open instead of
+  // toggling it shut. Touch / keyboard: click toggles.
+  const onTriggerClick = () => {
+    if (lastPointerType.current === "mouse") {
+      setOpen(true);
+    } else {
+      setOpen((o) => !o);
+    }
+    lastPointerType.current = null;
   };
 
   /* ---------- keyboard ---------- */
@@ -125,23 +139,21 @@ export default function NavDropdown({ title, items = [], variant = "desktop", on
           <ul className="overflow-hidden">
             {items.map((item) => {
               const Icon = item.icon;
+              const active = isPathActive(pathname, item.path);
               return (
                 <li key={item.path}>
                   <NavLink
                     to={item.path}
-                    end={item.path === "/"}
                     onClick={handleNavigate}
                     tabIndex={open ? 0 : -1}
-                    className={({ isActive: active }) =>
-                      `ml-4 mt-1 flex items-center gap-3 rounded-xl border-l-2 px-4 py-2.5 text-sm font-medium transition-colors ${
-                        active
-                          ? "border-[#000080] bg-[#000080]/[0.05] text-[#000080]"
-                          : "border-[#000080]/15 text-[#000080]/70 hover:text-[#000080]"
-                      }`
-                    }
+                    className={`ml-4 mt-1 flex items-center gap-3 rounded-xl border-l-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+                      active
+                        ? "border-[#000080] bg-[#000080]/[0.05] text-[#000080]"
+                        : "border-[#000080]/15 text-[#000080]/70 hover:text-[#000080]"
+                    }`}
                   >
                     {Icon && <Icon className="text-lg shrink-0" />}
-                    {item.title}
+                    <span>{item.title}</span>
                   </NavLink>
                 </li>
               );
@@ -165,7 +177,8 @@ export default function NavDropdown({ title, items = [], variant = "desktop", on
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onPointerDown={(e) => (lastPointerType.current = e.pointerType)}
+        onClick={onTriggerClick}
         onKeyDown={onTriggerKeyDown}
         aria-haspopup="true"
         aria-expanded={open}
@@ -185,7 +198,7 @@ export default function NavDropdown({ title, items = [], variant = "desktop", on
       {/* pt-3 bridges the gap so the panel doesn't close while the mouse travels to it */}
       <div
         id={panelId}
-        className={`absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 transition-all duration-200 ease-out ${
+        className={`absolute left-1/2 top-full z-[60] -translate-x-1/2 pt-3 transition-all duration-200 ease-out ${
           open
             ? "visible translate-y-0 opacity-100"
             : "invisible pointer-events-none -translate-y-1 opacity-0"
@@ -197,46 +210,40 @@ export default function NavDropdown({ title, items = [], variant = "desktop", on
         <ul className="relative w-72 rounded-2xl bg-white p-2 shadow-[0_20px_50px_-12px_rgba(0,0,64,0.25)] ring-1 ring-black/5">
           {items.map((item, idx) => {
             const Icon = item.icon;
+            const active = isPathActive(pathname, item.path);
             return (
               <li key={item.path}>
                 <NavLink
                   ref={(el) => (itemRefs.current[idx] = el)}
                   to={item.path}
-                  end={item.path === "/"}
                   onClick={handleNavigate}
                   onKeyDown={(e) => onItemKeyDown(e, idx)}
                   tabIndex={open ? 0 : -1}
-                  className={({ isActive: active }) =>
-                    `group/item flex items-start gap-3 rounded-xl p-3 transition-colors focus-visible:outline-none focus-visible:bg-[#000080]/[0.05] ${
-                      active ? "bg-[#000080]/[0.06]" : "hover:bg-[#000080]/[0.04]"
-                    }`
-                  }
+                  className={`group/item flex items-start gap-3 rounded-xl p-3 transition-colors focus-visible:outline-none focus-visible:bg-[#000080]/[0.05] ${
+                    active ? "bg-[#000080]/[0.06]" : "hover:bg-[#000080]/[0.04]"
+                  }`}
                 >
-                  {({ isActive: active }) => (
-                    <>
-                      {Icon && (
-                        <span
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                            active
-                              ? "bg-[#000080] text-white"
-                              : "bg-[#000080]/[0.07] text-[#000080] group-hover/item:bg-[#000080] group-hover/item:text-white"
-                          }`}
-                        >
-                          <Icon className="text-xl" />
-                        </span>
-                      )}
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-[#000080]">
-                          {item.title}
-                        </span>
-                        {item.description && (
-                          <span className="mt-0.5 block text-xs leading-snug text-slate-500">
-                            {item.description}
-                          </span>
-                        )}
-                      </span>
-                    </>
+                  {Icon && (
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                        active
+                          ? "bg-[#000080] text-white"
+                          : "bg-[#000080]/[0.07] text-[#000080] group-hover/item:bg-[#000080] group-hover/item:text-white"
+                      }`}
+                    >
+                      <Icon className="text-xl" />
+                    </span>
                   )}
+                  <span className="min-w-0 text-left">
+                    <span className="block text-sm font-semibold text-[#000080]">
+                      {item.title}
+                    </span>
+                    {item.description && (
+                      <span className="mt-0.5 block text-xs leading-snug text-slate-500">
+                        {item.description}
+                      </span>
+                    )}
+                  </span>
                 </NavLink>
               </li>
             );

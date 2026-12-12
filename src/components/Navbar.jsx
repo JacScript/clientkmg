@@ -4,7 +4,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import Logo from "../assets/kmnew.png";
 import { useCart } from "../context/CartContext";
 import CartDrawer from "./CartDrawer";
-import NavDropdown from "./NavDropdown";
+import NavDropdown, { isPathActive } from "./NavDropdown";
 
 const NavbarMenu = [
   { id: 6, title: "About Us", path: "/about-us" },
@@ -21,14 +21,15 @@ const NavbarMenu = [
   { id: 7, title: "Nespresso", path: "/nespresso" },
 ];
 
-const desktopLinkClass = ({ isActive }) =>
-  `rounded-full px-4 py-2 text-sm xl:text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#000080]/40 ${
+// Plain functions of a boolean, so they work on React Router v5 and v6
+const desktopLinkClass = (isActive) =>
+  `block rounded-full px-4 py-2 text-sm xl:text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#000080]/40 ${
     isActive
       ? "bg-[#000080]/[0.07] text-[#000080]"
       : "text-[#000080]/75 hover:bg-[#000080]/[0.04] hover:text-[#000080]"
   }`;
 
-const mobileLinkClass = ({ isActive }) =>
+const mobileLinkClass = (isActive) =>
   `block rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
     isActive ? "bg-[#000080]/[0.06] text-[#000080]" : "text-[#000080]/80 hover:bg-[#000080]/[0.04]"
   }`;
@@ -105,7 +106,10 @@ const Navbar = () => {
                 {menu.children ? (
                   <NavDropdown title={menu.title} items={menu.children} variant="desktop" />
                 ) : (
-                  <NavLink to={menu.path} end className={desktopLinkClass}>
+                  <NavLink
+                    to={menu.path}
+                    className={desktopLinkClass(isPathActive(location.pathname, menu.path))}
+                  >
                     {menu.title}
                   </NavLink>
                 )}
@@ -168,10 +172,9 @@ const Navbar = () => {
                 ) : (
                   <NavLink
                     to={menu.path}
-                    end
                     onClick={closeMenu}
                     tabIndex={isMenuOpen ? 0 : -1}
-                    className={mobileLinkClass}
+                    className={mobileLinkClass(isPathActive(location.pathname, menu.path))}
                   >
                     {menu.title}
                   </NavLink>
