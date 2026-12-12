@@ -128,7 +128,7 @@ const extractTestimonials = (testimonialData) => {
 const HomeContent = ({ homeData, testimonialData }) => {
   const testimonials = useMemo(() => extractTestimonials(testimonialData), [testimonialData]);
   return (
-    <div className="max-w-screen overflow-x-hidden bg-amber-700">
+    <div className="max-w-screen overflow-x-hidden">
       <AnimatedSection id="hero-discovery" className="relative">
         <Suspense fallback={<ComponentFallback height="h-screen" />}>
           <SafeComponent name="CombineHomeAndDiscovery" fallback={<ComponentFallback height="h-screen" />}>
