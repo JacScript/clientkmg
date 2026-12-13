@@ -396,17 +396,17 @@ export default function Hero({ res }) {
       <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,40,0.5)_100%)]" />
 
       {/* ============ Content: KM GROUP + button ============ */}
-      <div className="relative z-20 flex h-full items-center justify-center px-4 pb-24 sm:px-6 lg:px-8">
+      <div className="relative z-20 flex h-full items-center justify-center px-4 pb-48 sm:px-3 lg:px-8">
         <div className="flex flex-col items-center text-center">
           <div className="km-fade-up" style={{ animationDelay: "150ms" }}>
-            <div className="km-shine  rounded-xl  px-6 py-3transition-transform duration-500 hover:rotate-0 hover:scale-[1.03]">
-              <p className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl 2xl:text-6xl font-black uppercase tracking-wide text-[#FFFFFF]">
+            <div className="km-shine  rounded-xl  px-6 py-3 transition-transform duration-500 hover:rotate-0 hover:scale-[1.03]">
+              <p className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl  font-black uppercase tracking-wide text-[#FFFFFF]">
                 KM GROUP LIMITED
               </p>
             </div>
           </div>
 
-          <div className="km-fade-up mt-10 sm:mt-12" style={{ animationDelay: "400ms" }}>
+          <div className="km-fade-up mt-6 sm:mt-4" style={{ animationDelay: "400ms" }}>
             <Link
               href={res?.buttonLink || "/about-us"}
               className="group/cta inline-flex items-center gap-3 rounded-full border-2 border-[#000080] bg-[#000080] px-5 py-1.5 sm:px-5 sm:py-2 text-sm sm:text-base lg:text-lg font-semibold text-white shadow-[0_15px_40px_-10px_rgba(0,0,128,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#000080] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/60 cursor-pointer"

@@ -13,7 +13,7 @@ const CombineHomeAndDiscovery = ({data}) => {
       <Hero res={data?.heroSection} />
 
       {/* Floating Form */}
-      <div className="relative -mt-20 md:-mt-24 lg:-mt-60 z-20 px-4 sm:px-6 lg:px-8 lg:mb-44">
+      <div className="relative -mt-5 md:-mt-10 lg:-mt-44 z-20 px-4 sm:px-6 lg:px-8 lg:mb-28">
         <div className="max-w-6xl mx-auto">
           <SendRequestForm searchBar={data?.heroSection?.searchBar} />
         </div>

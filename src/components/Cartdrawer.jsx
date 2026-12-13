@@ -78,7 +78,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
       {/* drawer */}
       <aside
-        className={`fixed top-0 right-0 z-50 flex h-full w-full max-w-sm flex-col bg-white text-[#000080] shadow-2xl transition-transform duration-300 ${
+        className={`fixed top-0 right-0 z-40 flex h-full w-full max-w-sm flex-col bg-white text-[#000080] shadow-2xl transition-transform duration-300 ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
