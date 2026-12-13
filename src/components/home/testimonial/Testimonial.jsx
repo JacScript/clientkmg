@@ -79,18 +79,10 @@ const Testimonial = ({ data }) => {
     ));
   };
 
-  // if (testimonials.length === 0) {
-  //   return (
-  //     <div className="min-h-screen flex items-center justify-center">
-  //       <div className="text-xl text-gray-600">Loading testimonials...</div>
-  //     </div>
-  //   );
-  // }
-
   const currentTestimonial = testimonials[currentIndex];
 
   return (
-    <section className="relative min-h-screen py-20 px-4 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50">
+    <section className="relative min-h-screen py-10 px-4 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50">
       {/* Animated Background */}
       <div className="absolute inset-0">
         <div
@@ -107,20 +99,12 @@ const Testimonial = ({ data }) => {
 
       <div className="w-full md:w-[80%] mx-auto relative z-10">
         {/* Header */}
-        <div className="text-center mb-16">
-          <div className="inline-block group mb-6">
-            <span className="relative text-blue-500 font-bold text-medium md:text-lg tracking-wide px-6 py-3 rounded-full border-2 border-blue-500/30 backdrop-blur-sm bg-blue-500/5 hover:bg-blue-500/10 transition-all duration-300 group-hover:scale-105 hover:border-blue-500/50">
-              Testimonials
-              <div className="absolute inset-0 rounded-full bg-blue-500/10 blur-xl group-hover:blur-2xl transition-all duration-300"></div>
-            </span>
-          </div>
-
-          <h2 className="text-4xl lg:text-7xl font-black leading-tight text-[#000080] mb-6">
-            What Our
-            <span className="block text-blue-500 animate-gradient-text">
-              Clients Say
-            </span>
-          </h2>
+        <div className="text-center mb-8">
+       
+<h2 className="whitespace-nowrap text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-[#000080] mb-2">
+  What Our{" "}
+  <span className="inline text-blue-500 animate-gradient-text">Clients Say</span>
+</h2>
 
           <p className="text-xs md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
             Discover the experiences that make our clients choose us again and again
