@@ -216,18 +216,7 @@ function Why({ data }) {
             </ul>
           </Reveal>
 
-          {/* CTA (outside Reveal so it never slides in sideways) */}
-          <div className="mt-10 flex justify-center md:justify-start">
-            {buttonHref.startsWith("#") ? (
-              <a href={buttonHref} onClick={scrollToHash} className={ctaClass}>
-                <CtaContent label={buttonText} />
-              </a>
-            ) : (
-              <Link href={buttonHref} isWhatsApp={false} className={ctaClass}>
-                <CtaContent label={buttonText} />
-              </Link>
-            )}
-          </div>
+         
         </div>
       </div>
     </section>
