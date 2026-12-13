@@ -20,7 +20,7 @@ const CombineHomeAndDiscovery = ({data}) => {
       </div>
 
       {/* Discovery Section */}
-      <div className="pt-16">
+      <div className="">
         <Discovery res={data?.discoverSection} />
       </div>
     </div>
