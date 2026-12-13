@@ -3,7 +3,7 @@ import { IoMdMenu, IoMdClose, IoMdCart, IoMdHome, IoMdBriefcase } from "react-ic
 import { NavLink, useLocation } from "react-router-dom";
 import Logo from "../assets/kmnew.png";
 import { useCart } from "../context/CartContext";
-import CartDrawer from "./CartDrawer";
+import CartDrawer from "./Cartdrawer";
 import NavDropdown, { isPathActive } from "./NavDropdown";
 
 const NavbarMenu = [
@@ -23,7 +23,7 @@ const NavbarMenu = [
 
 // Plain functions of a boolean, so they work on React Router v5 and v6
 const desktopLinkClass = (isActive) =>
-  `block rounded-full px-4 py-2 text-sm xl:text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#000080]/40 ${
+  `block whitespace-nowrap rounded-full px-3 xl:px-4 py-2 text-sm xl:text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#000080]/40 ${
     isActive
       ? "bg-[#000080]/[0.07] text-[#000080]"
       : "text-[#000080]/75 hover:bg-[#000080]/[0.04] hover:text-[#000080]"
@@ -63,7 +63,7 @@ const Navbar = () => {
 
   const closeMenu = () => setIsMenuOpen(false);
 
-  // Shadow + stronger background once the page scrolls
+  // Bottom shadow once the page scrolls
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -84,23 +84,24 @@ const Navbar = () => {
     return () => document.removeEventListener("keydown", onKey);
   }, [isMenuOpen]);
 
+  const showShadow = scrolled || isMenuOpen;
+
   return (
-    <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        scrolled || isMenuOpen
-          ? "bg-white/90 shadow-[0_8px_30px_-12px_rgba(0,0,64,0.18)] backdrop-blur-md"
-          : "bg-white"
-      }`}
+    <div
+      className={`relative w-full bg-white/95 backdrop-blur-md
+        after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-5
+        after:bg-gradient-to-b after:from-[#000040]/15 after:to-transparent
+        after:transition-opacity after:duration-300 ${showShadow ? "after:opacity-100" : "after:opacity-0"}`}
     >
-      <nav className="container mx-auto flex h-16 lg:h-[72px] items-center justify-between px-4">
-        {/* Logo */}
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:h-[72px] lg:px-8">
+        {/* Logo: sized to fit inside the bar */}
         <NavLink to="/" className="flex h-full shrink-0 items-center" aria-label="KM Group home">
-          <img src={Logo} alt="KM Group" className="h-10 w-auto object-contain md:h-24" />
+          <img src={Logo} alt="KM Group" className="h-11 w-auto object-contain lg:h-14" />
         </NavLink>
 
         {/* Desktop menu */}
-        <div className="hidden lg:flex items-center gap-2">
-          <ul className="flex items-center gap-1">
+        <div className="hidden items-center gap-2 lg:flex">
+          <ul className="flex items-center gap-0.5 xl:gap-1">
             {NavbarMenu.map((menu) => (
               <li key={menu.id}>
                 {menu.children ? (
@@ -128,7 +129,6 @@ const Navbar = () => {
         {/* Mobile: cart + hamburger */}
         <div className="flex items-center gap-1 lg:hidden">
           {isNespressoPage && <CartButton count={totalCount} onClick={() => setIsCartOpen(true)} />}
-
           <button
             type="button"
             onClick={() => setIsMenuOpen((o) => !o)}
@@ -151,15 +151,15 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {/* Mobile menu */}
+      {/* Mobile menu (scrolls if taller than the screen) */}
       <div
         id="mobile-menu"
-        className={`grid lg:hidden transition-[grid-template-rows,opacity] duration-300 ease-out ${
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out lg:hidden ${
           isMenuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
         }`}
       >
         <div className="overflow-hidden">
-          <ul className="flex flex-col gap-1 border-t border-[#000080]/10 px-4 py-4">
+          <ul className="flex max-h-[calc(100dvh-100px)] flex-col gap-1 overflow-y-auto border-t border-[#000080]/10 px-4 py-4">
             {NavbarMenu.map((menu) => (
               <li key={menu.id}>
                 {menu.children ? (
@@ -186,7 +186,7 @@ const Navbar = () => {
       </div>
 
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
-    </header>
+    </div>
   );
 };
 
