@@ -95,7 +95,7 @@ function Why({ data }) {
             />
 
             <Reveal delay={0.2}>
-              <div className="group relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-[0_30px_70px_-25px_rgba(0,0,64,0.5)] sm:aspect-[5/4] md:aspect-[4/5]">
+              <div className="group relative aspect-[4/5] overflow-hidden rounded-[2rem] sm:aspect-[5/4] md:aspect-[4/5]">
                 <FadeInImage
                   src={res?.image || DEFAULT_IMAGE}
                   alt={res?.imageAlt || "Travelling in Europe with KM Travel & Tours"}

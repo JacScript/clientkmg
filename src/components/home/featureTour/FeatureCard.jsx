@@ -1,205 +1,88 @@
-// import React from 'react';
-// import Link from '../../LinkComponent'; // Assuming LinkComponent is responsive internally
-
-// const FeatureCard = ({ data }) => {
-//   // console.log(data)
-//   return (
-//     <div
-//       className="relative 
-//         w-full max-w-sm sm:max-w-none
-//         h-64 sm:h-72 md:h-80 lg:h-72 xl:h-96
-//         sm:w-full
-//         rounded-xl shadow-lg hover:shadow-2xl 
-//         overflow-hidden bg-cover bg-center 
-//         group cursor-pointer
-//         transform transition-all duration-500 
-//         hover:scale-105 hover:-translate-y-2"
-//       style={{ backgroundImage: `url(${data.url})` }}
-//     >
-//       {/* Gradient Overlay */}
-//       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500"></div>
-
-//       {/* Featured Badge */}
-//       {/* <div className="absolute top-3 left-3 sm:top-4 sm:left-4">
-//         <span className="text-white text-xs sm:text-sm font-bold bg-[#000080cc] backdrop-blur-sm px-2 py-1 sm:px-3 sm:py-2 rounded-md 
-//                            opacity-0 group-hover:opacity-100 
-//                            transition-all duration-500 delay-100 shadow-lg">
-//           Featured
-//         </span>
-//       </div> */}
-
-//       <div className="absolute top-3 left-3 sm:top-10 sm:left-4 z-20">
-//   <span className="text-white text-xs sm:text-sm font-bold bg-[#000080cc] backdrop-blur-sm px-2 py-1 sm:px-3 sm:py-2 rounded-md 
-//                    opacity-0 group-hover:opacity-100 
-//                    transition-all duration-500 delay-100 shadow-lg">
-//     Featured
-//   </span>
-// </div>
-
-
-//       {/* Heart/Favorite Icon */}
-//       <div className="absolute top-3 right-3 sm:top-8 sm:right-4">
-//         <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center 
-//                          opacity-0 group-hover:opacity-100 
-//                          transform translate-y-2 group-hover:translate-y-0 
-//                          transition-all duration-500 delay-100 hover:bg-white/30 cursor-pointer">
-//           <svg
-//             className="w-4 h-4 sm:w-5 sm:h-5 text-white"
-//             fill="none"
-//             stroke="currentColor"
-//             viewBox="0 0 24 24"
-//             aria-hidden="true"
-//           >
-//             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-//           </svg>
-//         </div>
-//       </div>
-
-//       {/* Bottom Content */}
-//       <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 text-white z-10">
-//         {/* Tour Info */}
-//         <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 mb-4">
-//           <h3 className="text-lg sm:text-xl font-bold mb-1">{data.title}</h3>
-//           <div className="flex items-center justify-between">
-//             <div className="flex items-center text-yellow-400">
-//               <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-//                 <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
-//               </svg>
-//               <span className="ml-1 text-sm">4.8</span>
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Book Now Button */}
-//         <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-200">
-//               <Link 
-//             message="Hello, I would like to inquire about your tour services."
-//   isWhatsApp={true} 
-//   className="block w-full px-4 py-2 sm:px-6 sm:py-3 text-center text-white text-sm sm:text-base font-bold rounded-lg bg-[#000080] hover:bg-[#000080d2] transition-all duration-300 transform hover:scale-105 shadow-lg backdrop-blur-sm"
-// >
-//   Book Now
-// </Link>
-//           {/* <Link
-//             href="#"
-//             className="block w-full px-4 py-2 sm:px-6 sm:py-3 text-center text-white text-sm sm:text-base font-bold rounded-lg bg-[#000080] hover:bg-[#000080d2] transition-all duration-300 transform hover:scale-105 shadow-lg backdrop-blur-sm"
-//             title={data.title}
-//           >Book Now</Link> */}
-//         </div>
-//       </div>
-
-//       {/* Hover Overlay Effect */}
-//       <div className="absolute inset-0 bg-gradient-to-r from-[#000080]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-//     </div>
-//   );
-// };
-
-// export default FeatureCard;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-import React from 'react';
-import Link from '../../LinkComponent'; // Assuming LinkComponent is responsive internally
+import React, { useState } from "react";
+import { IoMdHeart, IoMdHeartEmpty, IoMdStar, IoMdPin } from "react-icons/io";
+import { FaWhatsapp } from "react-icons/fa";
+import Link from "../../LinkComponent";
 
 const FeatureCard = ({ data }) => {
-  // console.log(data)
+  const [liked, setLiked] = useState(false);
+
+  const title = data?.title || "Featured tour";
+  const rating = Math.min(5, Math.max(0, Number(data?.rate ?? 5)));
+  const filledStars = Math.round(rating);
+
   return (
-    <div
-      className="relative 
-        w-full max-w-sm sm:max-w-none
-        h-64 sm:h-72 md:h-80 lg:h-72 xl:h-96
-        sm:w-full
-        rounded-xl shadow-lg hover:shadow-2xl 
-        overflow-hidden bg-cover bg-center 
-        group cursor-pointer
-        transform transition-all duration-500 
-        hover:scale-105 hover:-translate-y-2"
-      style={{ backgroundImage: `url(${data.url})` }}
-    >
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500"></div>
+    <article className="group relative h-[26rem] w-full overflow-hidden rounded-3xl bg-slate-200 shadow-[0_15px_40px_-20px_rgba(0,0,64,0.45)] ring-1 ring-black/5 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-20px_rgba(0,0,64,0.55)] sm:h-[28rem]">
+      {/* Photo */}
+      {data?.url && (
+        <img
+          src={data.url}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110"
+        />
+      )}
 
-      {/* Featured Badge */}
-      {/* <div className="absolute top-3 left-3 sm:top-4 sm:left-4">
-        <span className="text-white text-xs sm:text-sm font-bold bg-[#000080cc] backdrop-blur-sm px-2 py-1 sm:px-3 sm:py-2 rounded-md 
-                           opacity-0 group-hover:opacity-100 
-                           transition-all duration-500 delay-100 shadow-lg">
-          Featured
+      {/* Readability gradients */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#000030]/90 via-[#000030]/20 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/30 to-transparent" />
+
+      {/* Top row */}
+      <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-5">
+        <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#000080] shadow-sm backdrop-blur-md">
+          {data?.badge || "Featured"}
         </span>
-      </div> */}
 
-      <div className="absolute top-3 left-3 sm:top-10 sm:left-4 z-20">
-  <span className="text-white text-xs sm:text-sm font-bold bg-[#000080cc] backdrop-blur-sm px-2 py-1 sm:px-3 sm:py-2 rounded-md 
-                   opacity-0 group-hover:opacity-100 
-                   transition-all duration-500 delay-100 shadow-lg">
-    Featured
-  </span>
-</div>
-
-
-      {/* Heart/Favorite Icon */}
-      <div className="absolute top-3 right-3 sm:top-8 sm:right-4">
-        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center 
-                         opacity-0 group-hover:opacity-100 
-                         transform translate-y-2 group-hover:translate-y-0 
-                         transition-all duration-500 delay-100 hover:bg-white/30 cursor-pointer">
-          <svg
-            className="w-4 h-4 sm:w-5 sm:h-5 text-white"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-          </svg>
-        </div>
+        <button
+          type="button"
+          onClick={() => setLiked((v) => !v)}
+          aria-pressed={liked}
+          aria-label={liked ? `Remove ${title} from favourites` : `Save ${title} to favourites`}
+          className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-all duration-300 active:scale-90 ${
+            liked ? "bg-white text-red-500" : "bg-white/20 text-white hover:bg-white/35"
+          }`}
+        >
+          {liked ? <IoMdHeart className="text-xl" /> : <IoMdHeartEmpty className="text-xl" />}
+        </button>
       </div>
 
-      {/* Bottom Content */}
-      <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 text-white z-10">
-        {/* Tour Info */}
-        <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 mb-4">
-          <h3 className="text-lg sm:text-xl font-bold mb-1">{data.title}</h3>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center text-yellow-400">
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
-              </svg>
-              <span className="ml-1 text-sm">{Number(data?.rate ?? 5).toFixed(1)}</span>
-            </div>
+      {/* Bottom content: always visible (no hover needed on phones) */}
+      <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
+        {data?.location && (
+          <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-white/75">
+            <IoMdPin /> {data.location}
+          </p>
+        )}
+
+        <h3 className="text-xl font-bold leading-snug sm:text-2xl">{title}</h3>
+
+        <div className="mt-2 flex items-center gap-2">
+          <div className="flex" aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
+            {Array.from({ length: 5 }, (_, i) => (
+              <IoMdStar
+                key={i}
+                aria-hidden="true"
+                className={`text-base ${i < filledStars ? "text-yellow-400" : "text-white/30"}`}
+              />
+            ))}
           </div>
+          <span className="text-sm font-semibold text-white/90">{rating.toFixed(1)}</span>
         </div>
 
-        {/* Book Now Button */}
-        <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-200">
-              <Link 
-            message="Hello, I would like to inquire about your tour services."
-  isWhatsApp={true} 
-  className="block w-full px-4 py-2 sm:px-6 sm:py-3 text-center text-white text-sm sm:text-base font-bold rounded-lg bg-[#000080] hover:bg-[#000080d2] transition-all duration-300 transform hover:scale-105 shadow-lg backdrop-blur-sm"
->
-  Book Now
-</Link>
-          {/* <Link
-            href="#"
-            className="block w-full px-4 py-2 sm:px-6 sm:py-3 text-center text-white text-sm sm:text-base font-bold rounded-lg bg-[#000080] hover:bg-[#000080d2] transition-all duration-300 transform hover:scale-105 shadow-lg backdrop-blur-sm"
-            title={data.title}
-          >Book Now</Link> */}
-        </div>
+        {/* Divider grows on hover */}
+        <div className="my-4 h-px w-10 bg-white/40 transition-all duration-500 group-hover:w-full" />
+
+        <Link
+          message={`Hello, I would like to inquire about the "${title}" tour.`}
+          isWhatsApp={true}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold text-[#000080] shadow-lg transition-all duration-300 hover:bg-[#000080] hover:text-white"
+        >
+          <FaWhatsapp className="text-lg" />
+          Book Now
+        </Link>
       </div>
-
-      {/* Hover Overlay Effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#000080]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-    </div>
+    </article>
   );
 };
 

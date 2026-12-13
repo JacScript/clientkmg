@@ -1,270 +1,248 @@
+import React, { useRef, useState, useEffect, useCallback } from "react";
+import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
+import Link from "../../LinkComponent";
+import Reveal from "../../Reveal";
+import FeatureCard from "./FeatureCard";
 
+const AUTOPLAY_MS = 5000;
 
-// import React from 'react'
-// import Link from '../../LinkComponent'
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-// import TestimonialCarousel from '../../TestimonialCarousel';
-// import FeatureCard from './FeatureCard';
+/**
+ * Native scroll-snap carousel: real touch swiping, no clipped hover effects,
+ * no react-slick. Arrows and dots page through it; autoplay pauses on hover,
+ * focus and touch.
+ */
+function useSnapCarousel(count) {
+  const trackRef = useRef(null);
+  const [active, setActive] = useState(0);
+  const [maxStart, setMaxStart] = useState(0);
 
-// const FeatureTour = ({data}) => {
-//   // console.log(data)
-//   // const data = [
-//   //   {
-//   //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750390239/brussels_nhf7b5.jpg",
-//   //     title: "Brussels"
-//   //   },
-//   //   {
-//   //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750390258/Barcelona_iatvqy.jpg",
-//   //     title: "Barcelona"
-//   //   },
-//   //   {
-//   //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750390302/Amsterdam_wmh0so.jpg",
-//   //     title: "Amsterdam"
-//   //   },
-//   //   {
-//   //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750389829/Rome_dxqkym.jpg",
-//   //     title:"Rome"
-//   //   },
-//   //   {
-//   //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750391426/greece_gnihsm.jpg",
-//   //     title: "greece"
-//   //   },
-//   //   {
-//   //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750389808/Berlin_bu6hcd.jpg",
-//   //     title:"Berlin"
-//   //   },
-    
-//   // ];
+  const getStep = useCallback(() => {
+    const track = trackRef.current;
+    const first = track?.children[0];
+    if (!first) return 0;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    return first.getBoundingClientRect().width + gap;
+  }, []);
 
-//   const images = data?.backgroundImage;
-//   return (
-//     <section className="min-h-screen xl:h-dvh w-full py-12 sm:py-16 lg:py-20 flex items-center justify-center bg-gradient-to-b from-gray-50 to-white">
-//       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
-//         <div className="w-full h-full flex flex-col items-center justify-center">
-          
-//           {/* Header Section */}
-//           <div className="w-full mb-8 sm:mb-12 lg:mb-16 flex flex-col items-center text-center">
-//             <div className="px-4 py-2 sm:px-6 sm:py-3 bg-[#00008069] shadow-md rounded-lg font-bold text-[#000080] text-sm sm:text-base mb-4 sm:mb-6">
-//               Feature Tour
-//             </div>
-//             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl text-[#000080] font-extrabold leading-tight mb-4 px-4">
-//               Amazing Tour Places
-//             </h1>
-//             <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto px-4">
-//               Discover breathtaking destinations and create unforgettable memories with our curated tour experiences.
-//             </p>
-//           </div>
+  const measure = useCallback(() => {
+    const track = trackRef.current;
+    const step = getStep();
+    if (!track || !step) return;
+    const visible = Math.max(1, Math.round((track.clientWidth + 1) / step));
+    setMaxStart(Math.max(0, count - visible));
+    setActive(Math.round(track.scrollLeft / step));
+  }, [count, getStep]);
 
-//           {/* Tour Cards Grid */}
-//           <TestimonialCarousel component={FeatureCard} items={images} />
-        
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
 
-//           {/* View All Tours Button
-//           <div className="mt-8 sm:mt-12 lg:mt-16">
-//              <Link
-//               href="/packages"
-//               className="inline-flex items-center px-6 py-3 sm:px-8 sm:py-4 text-[#000080] font-bold border-2 border-[#000080] rounded-lg hover:bg-[#000080] hover:text-white transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
-//               // title="View All Tours →"
-//             >View Packages</Link>
-//             <Link
-//               href="/gallery"
-//               className="inline-flex items-center px-6 py-3 sm:px-8 sm:py-4 text-[#000080] font-bold border-2 border-[#000080] rounded-lg hover:bg-[#000080] hover:text-white transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
-//               // title="View All Tours →"
-//             >View More</Link>
-//           </div> */}
+  const goTo = useCallback(
+    (i) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const idx = Math.min(Math.max(i, 0), maxStart);
+      track.scrollTo({ left: idx * getStep(), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    },
+    [maxStart, getStep]
+  );
 
-//             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-20 sm:mt-12 lg:mt-16 px-4">
-//       {/* View Packages Button */}
-//       <Link
-//         href="/packages"
-//         className="
-//           inline-flex items-center justify-center text-center
-//           px-5 py-2.5     // Default padding for small screens
-//           sm:px-6 sm:py-3 // Medium screens (sm)
-//           md:px-7 md:py-3.5 // Larger screens (md)
-//           lg:px-8 lg:py-4  // Even larger screens (lg)
+  const next = useCallback(() => goTo(active >= maxStart ? 0 : active + 1), [active, maxStart, goTo]);
+  const prev = useCallback(() => goTo(active <= 0 ? maxStart : active - 1), [active, maxStart, goTo]);
 
-//           text-base sm:text-lg lg:text-xl font-bold // Responsive font sizes
-//           text-[#000080] border-2 border-[#000080] rounded-lg
-//           hover:bg-[#000080] hover:text-white
-//           transition-all duration-300 transform hover:scale-105
-//           shadow-md hover:shadow-lg
-//           w-full sm:w-auto // Make buttons full width on small screens, auto width on larger
-//         "
-//         title="View All Packages"
-//       >
-//         View Packages
-//       </Link>
+  const onScroll = () => {
+    const step = getStep();
+    if (step) setActive(Math.min(Math.round(trackRef.current.scrollLeft / step), maxStart));
+  };
 
-//       {/* View More (Gallery) Button */}
-//       <Link
-//         href="/gallery"
-//         className="
-//           inline-flex items-center justify-center text-center
-//           px-5 py-2.5     // Default padding for small screens
-//           sm:px-6 sm:py-3 // Medium screens (sm)
-//           md:px-7 md:py-3.5 // Larger screens (md)
-//           lg:px-8 lg:py-4  // Even larger screens (lg)
+  return { trackRef, active, maxStart, goTo, next, prev, onScroll };
+}
 
-//           text-base sm:text-lg lg:text-xl font-bold // Responsive font sizes
-//           text-[#000080] border-2 border-[#000080] rounded-lg
-//           hover:bg-[#000080] hover:text-white
-//           transition-all duration-300 transform hover:scale-105
-//           shadow-md hover:shadow-lg
-//           w-full sm:w-auto // Make buttons full width on small screens, auto width on larger
-//         "
-//         title="View More from our Gallery"
-//       >
-//         View More
-//       </Link>
-//     </div>
-//         </div>
-//       </div>
-//     </section>
-//   )
-// }
-
-// export default FeatureTour
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-import React from 'react'
-import Link from '../../LinkComponent'
-
-import TestimonialCarousel from '../../TestimonialCarousel';
-import FeatureCard from './FeatureCard';
-
-const FeatureTour = ({data}) => {
-  // console.log(data)
-  // const data = [
-  //   {
-  //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750390239/brussels_nhf7b5.jpg",
-  //     title: "Brussels"
-  //   },
-  //   {
-  //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750390258/Barcelona_iatvqy.jpg",
-  //     title: "Barcelona"
-  //   },
-  //   {
-  //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750390302/Amsterdam_wmh0so.jpg",
-  //     title: "Amsterdam"
-  //   },
-  //   {
-  //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750389829/Rome_dxqkym.jpg",
-  //     title:"Rome"
-  //   },
-  //   {
-  //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750391426/greece_gnihsm.jpg",
-  //     title: "greece"
-  //   },
-  //   {
-  //     pic: "https://res.cloudinary.com/dwkivuqts/image/upload/v1750389808/Berlin_bu6hcd.jpg",
-  //     title:"Berlin"
-  //   },
-    
-  // ];
-
-  const images = data?.backgroundImage;
+const NavArrow = ({ direction, onClick }) => {
+  const Icon = direction === "prev" ? IoIosArrowBack : IoIosArrowForward;
   return (
-    <section className="min-h-screen xl:h-dvh w-full py-12 sm:py-16 lg:py-20 flex items-center justify-center bg-gradient-to-b from-gray-50 to-white">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
-        <div className="w-full h-full flex flex-col items-center justify-center">
-          
-          {/* Header Section */}
-          <div className="w-full mb-8 sm:mb-12 lg:mb-16 flex flex-col items-center text-center">
-            <div className="px-4 py-2 sm:px-6 sm:py-3 bg-[#00008069] shadow-md rounded-lg font-bold text-[#000080] text-sm sm:text-base mb-4 sm:mb-6">
-              {data?.title || "Feature Tour"}
-            </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl text-[#000080] font-extrabold leading-tight mb-4 px-4">
-              {data?.heading || "Amazing Tour Places"}
-            </h1>
-            <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto px-4">
-              {data?.subheading || "Discover breathtaking destinations and create unforgettable memories with our curated tour experiences."}
-            </p>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={direction === "prev" ? "Previous tours" : "Next tours"}
+      className="flex h-12 w-12 items-center justify-center rounded-full border border-[#000080]/15 bg-white text-[#000080] shadow-sm transition-all duration-300 hover:scale-105 hover:border-[#000080] hover:bg-[#000080] hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#000080]/20"
+    >
+      <Icon size={22} />
+    </button>
+  );
+};
+
+const FeatureTour = ({ data }) => {
+  const tours = Array.isArray(data?.backgroundImage) ? data.backgroundImage : [];
+  const { trackRef, active, maxStart, goTo, next, prev, onScroll } = useSnapCarousel(tours.length);
+  const [paused, setPaused] = useState(false);
+  const resumeTimer = useRef(null);
+
+  // Autoplay
+  useEffect(() => {
+    if (paused || maxStart === 0 || prefersReducedMotion()) return;
+    const id = setInterval(next, AUTOPLAY_MS);
+    return () => clearInterval(id);
+  }, [paused, maxStart, next]);
+
+  useEffect(() => () => clearTimeout(resumeTimer.current), []);
+
+  const pause = () => {
+    clearTimeout(resumeTimer.current);
+    setPaused(true);
+  };
+  const resumeLater = (ms = 0) => {
+    clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => setPaused(false), ms);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+    if (e.key === "ArrowLeft")  { e.preventDefault(); prev(); }
+  };
+
+  return (
+    <section className="relative isolate w-full overflow-hidden bg-gradient-to-br from-[#eef1ff] via-[#f6f7ff] to-[#e3e8fb] text-[#000080] py-16 md:py-24">
+      {/* ===== Background ===== */}
+      {/* Glows */}
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 -top-40 -z-10 h-[32rem] w-[32rem] rounded-full bg-blue-500/25 blur-[120px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 -right-32 -z-10 h-[36rem] w-[36rem] rounded-full bg-indigo-400/20 blur-[130px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-300/10 blur-[100px]" />
+      {/* Grid, faded toward the edges */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(0,0,128,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,128,0.06)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
+      />
+      {/* Dashed flight path across the section */}
+      <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-20" preserveAspectRatio="none" viewBox="0 0 1200 600">
+        <path d="M-50 480 C 250 380, 420 560, 700 360 S 1100 120, 1260 160" fill="none" stroke="#000080" strokeWidth="1.5" strokeDasharray="6 10" />
+      </svg>
+      {/* Soft light edges top and bottom */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#000080]/20 to-transparent" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#000080]/20 to-transparent" />
+
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* ============ Header ============ */}
+        <div className="mb-10 flex flex-col items-center gap-6 text-center md:mb-12 md:flex-row md:items-end md:justify-between md:text-left">
+          <div className="max-w-2xl">
+           
+            <Reveal delay={0.25}>
+              <h2 className="mb-4 font-roboto text-3xl font-black leading-tight tracking-tight text-[#000080] md:text-4xl">
+                {data?.heading || "Amazing Tour Places"}
+              </h2>
+            </Reveal>
+            <Reveal delay={0.4}>
+              <p className="text-base leading-relaxed text-slate-600 md:text-lg">
+                {data?.subheading ||
+                  "Discover breathtaking destinations and create unforgettable memories with our curated tour experiences."}
+              </p>
+            </Reveal>
           </div>
 
-          {/* Tour Cards Grid */}
-          <TestimonialCarousel component={FeatureCard} items={images} />
-        
+          {/* Desktop arrows next to the heading */}
+          {maxStart > 0 && (
+            <div className="hidden shrink-0 gap-3 md:flex">
+              <NavArrow direction="prev" onClick={prev} />
+              <NavArrow direction="next" onClick={next} />
+            </div>
+          )}
+        </div>
 
-          {/* View All Tours Button
-          <div className="mt-8 sm:mt-12 lg:mt-16">
-             <Link
-              href="/packages"
-              className="inline-flex items-center px-6 py-3 sm:px-8 sm:py-4 text-[#000080] font-bold border-2 border-[#000080] rounded-lg hover:bg-[#000080] hover:text-white transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
-              // title="View All Tours →"
-            >View Packages</Link>
-            <Link
-              href="/gallery"
-              className="inline-flex items-center px-6 py-3 sm:px-8 sm:py-4 text-[#000080] font-bold border-2 border-[#000080] rounded-lg hover:bg-[#000080] hover:text-white transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
-              // title="View All Tours →"
-            >View More</Link>
-          </div> */}
+        {/* ============ Carousel ============ */}
+        {tours.length > 0 && (
+          <div
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Featured tours"
+            onMouseEnter={pause}
+            onMouseLeave={() => resumeLater(0)}
+            onFocus={pause}
+            onBlur={() => resumeLater(0)}
+            onTouchStart={pause}
+            onTouchEnd={() => resumeLater(8000)}
+            onKeyDown={onKeyDown}
+          >
+            <ul
+              ref={trackRef}
+              onScroll={onScroll}
+              className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-4 px-4 pb-6 pt-3 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0 [&::-webkit-scrollbar]:hidden"
+            >
+              {tours.map((tour, idx) => (
+                <li
+                  key={tour?.url || idx}
+                  aria-roledescription="slide"
+                  aria-label={`${idx + 1} of ${tours.length}`}
+                  className="shrink-0 snap-start basis-[85%] sm:basis-[calc((100%-1.25rem)/2)] lg:basis-[calc((100%-2.5rem)/3)]"
+                >
+                  <FeatureCard data={tour} />
+                </li>
+              ))}
+            </ul>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-20 sm:mt-12 lg:mt-16 px-4">
-      {/* View Packages Button */}
-      <Link
-        href="/packages"
-        className="
-          inline-flex items-center justify-center text-center
-          px-5 py-2.5     // Default padding for small screens
-          sm:px-6 sm:py-3 // Medium screens (sm)
-          md:px-7 md:py-3.5 // Larger screens (md)
-          lg:px-8 lg:py-4  // Even larger screens (lg)
+            {/* Dots + mobile arrows */}
+            {maxStart > 0 && (
+              <div className="mt-2 flex items-center justify-center gap-4">
+                <div className="md:hidden">
+                  <NavArrow direction="prev" onClick={prev} />
+                </div>
+                <div className="flex items-center gap-2">
+                  {Array.from({ length: maxStart + 1 }, (_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={`Go to tour ${i + 1}`}
+                      aria-current={i === active ? "true" : undefined}
+                      className="flex h-6 items-center"
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all duration-500 ${
+                          i === active ? "w-8 bg-[#000080]" : "w-2 bg-[#000080]/20 hover:bg-[#000080]/40"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <div className="md:hidden">
+                  <NavArrow direction="next" onClick={next} />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
-          text-base sm:text-lg lg:text-xl font-bold // Responsive font sizes
-          text-[#000080] border-2 border-[#000080] rounded-lg
-          hover:bg-[#000080] hover:text-white
-          transition-all duration-300 transform hover:scale-105
-          shadow-md hover:shadow-lg
-          w-full sm:w-auto // Make buttons full width on small screens, auto width on larger
-        "
-        title="View All Packages"
-      >
-        View Packages
-      </Link>
+        {/* ============ Actions ============ */}
+        <div className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+          <Link
+            href="/packages"
+            title="View all packages"
+            className="group inline-flex w-full items-center justify-center gap-3 rounded-full border-2 border-[#000080] bg-[#000080] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_15px_35px_-12px_rgba(0,0,128,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:text-[#000080] sm:w-auto sm:text-base"
+          >
+            <span className="flex items-center gap-3 whitespace-nowrap">
+              View Packages
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 transition-all duration-300 group-hover:translate-x-1 group-hover:bg-[#000080] group-hover:text-white">
+                <IoIosArrowForward size={16} />
+              </span>
+            </span>
+          </Link>
 
-      {/* View More (Gallery) Button */}
-      <Link
-        href="/gallery"
-        className="
-          inline-flex items-center justify-center text-center
-          px-5 py-2.5     // Default padding for small screens
-          sm:px-6 sm:py-3 // Medium screens (sm)
-          md:px-7 md:py-3.5 // Larger screens (md)
-          lg:px-8 lg:py-4  // Even larger screens (lg)
-
-          text-base sm:text-lg lg:text-xl font-bold // Responsive font sizes
-          text-[#000080] border-2 border-[#000080] rounded-lg
-          hover:bg-[#000080] hover:text-white
-          transition-all duration-300 transform hover:scale-105
-          shadow-md hover:shadow-lg
-          w-full sm:w-auto // Make buttons full width on small screens, auto width on larger
-        "
-        title="View More from our Gallery"
-      >
-        View More
-      </Link>
-    </div>
+          <Link
+            href="/gallery"
+            title="See more in our gallery"
+            className="inline-flex w-full items-center justify-center rounded-full border-2 border-[#000080]/20 bg-white px-7 py-3.5 text-sm font-semibold text-[#000080] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#000080] sm:w-auto sm:text-base"
+          >
+            <span className="whitespace-nowrap">View Gallery</span>
+          </Link>
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default FeatureTour
+export default FeatureTour;
