@@ -114,12 +114,12 @@ const UnchartedBoundlessSection = ({ data }) => {
 
           {/* ============ Text ============ */}
           <div className="text-center lg:text-left">
-            <motion.div {...fadeUp(0.05)}>
+            {/* <motion.div {...fadeUp(0.05)}>
               <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#000080]/[0.06] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#000080]/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#000080]" />
                 {data?.title || "KM Group"}
               </span>
-            </motion.div>
+            </motion.div> */}
 
             <motion.h2
               {...fadeUp(0.15)}
