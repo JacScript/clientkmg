@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { SprayCan, Box, MessageCircle } from "lucide-react";
-import { useCart } from "../../context/CartContext";
-import { formatTZS } from "../../utils/currency";
+import { useCart } from "../../context/CartContext.jsx";
+import { formatTZS } from "../../utils/Currency.js";
 
 // Maps icon name strings from the backend to actual icon components.
 const ICONS = {

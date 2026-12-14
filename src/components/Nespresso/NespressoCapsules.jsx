@@ -8,7 +8,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { useCart } from "../../context/CartContext";
-import { formatTZS } from "../../utils/currency";
+import { formatTZS } from "../../utils/Currency.js";
 
 const capsuleBowlImage =
   "https://images.unsplash.com/photo-1514212586585-6a0e1838e7bf?auto=format&fit=crop&w=1200&q=80";

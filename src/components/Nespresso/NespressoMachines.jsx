@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { useCart } from "../../context/CartContext";
-import { formatTZS } from "../../utils/currency";
+import { formatTZS } from "../../utils/Currency.js";
 
 // Fallback content shown if no machines are linked on the backend yet.
 const DEFAULT_MACHINES = [
