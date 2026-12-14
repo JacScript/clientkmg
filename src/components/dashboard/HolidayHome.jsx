@@ -11,7 +11,7 @@ import {
 import { enqueueSnackbar } from 'notistack';
 import LoadingSpinner from '../LoadingComponents';
 import ErrorDisplay from '../ErrorComponent';
-import HeroSectionForm from './holidayHomeComponent/HeroSectionForm';
+import HeroSectionForm from './holidayHomeComponent/HerosectionForm';
 import ListingsCopyForm from './holidayHomeComponent/ListingscopyForm';
 import ApartmentsGrid from './holidayHomeComponent/ApartmentsGrid';
 import AddApartmentModal from './holidayHomeComponent/Addapartmentmodal';
