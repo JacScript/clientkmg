@@ -9,7 +9,7 @@ import {
   Megaphone, X,
 } from "lucide-react";
 import { getApartmentBySlug } from "../../http";
-import { formatTZS } from "../../utils/currency";
+import { formatTZS } from "../../utils/Currency.js";
 
 const WHATSAPP_LINK = "https://wa.me/33771948786";
 const AUTOPLAY_MS = 5000;
