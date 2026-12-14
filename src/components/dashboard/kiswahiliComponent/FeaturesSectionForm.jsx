@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, Upload, Loader } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
-import { uploadToCloudinary } from '../../../utils/cloudinaryUpload';
+import { uploadToCloudinary } from '../../../utils/Cloudinaryupload.js';
 
 // Matches the ICONS map in the public FeaturesSection component.
 const ICON_OPTIONS = ['user', 'settings', 'bar-chart'];

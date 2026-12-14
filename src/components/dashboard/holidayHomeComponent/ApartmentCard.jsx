@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Edit, Save, X, Plus, Trash2, Upload, MapPin, Users, Camera, ChevronLeft, ChevronRight, Loader } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
-import { uploadToCloudinary } from '../../../utils/Cloudinaryupload';
+import { uploadToCloudinary } from '../../../utils/Cloudinaryupload.js';
 
 const ApartmentCard = ({ apartment, isEditing, onEdit, onCancel, onSave, onDelete, onChange, onImagesChange, isSaving }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
