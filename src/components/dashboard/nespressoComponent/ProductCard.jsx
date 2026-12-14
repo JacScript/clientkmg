@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Edit, Save, X, Plus, Trash2, Upload, Loader } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
-import { uploadToCloudinary } from '../../../utils/Cloudinaryupload';
+import { uploadToCloudinary } from '../../../utils/Cloudinaryupload.js';
 
 
 const ProductCard = ({ kind, product, isEditing, onEdit, onCancel, onSave, onDelete, onChange, isSaving }) => {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Upload, Loader } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
-import { uploadToCloudinary } from '../../../utils/cloudinaryUpload';
+import { uploadToCloudinary } from '../../../utils/Cloudinaryupload.js';
 
 const KIND_LABELS = { machine: 'Machine', capsule: 'Capsule', accessory: 'Accessory' };
 
