@@ -1,89 +1,194 @@
-import React from 'react';
-// Assuming your image path for the safari scene
-// import safariImage from '../../assets/images/about.jpeg'; // Adjust this path to your actual image
+import React from "react";
+import { motion } from "framer-motion";
+import { IoMdAirplane, IoMdCube, IoMdSchool, IoMdBed, IoMdCall, IoIosArrowForward } from "react-icons/io";
+import { FaWhatsapp } from "react-icons/fa";
 
+const DEFAULT_IMAGE = "https://res.cloudinary.com/dwkivuqts/image/upload/v1750398324/about_n1mhi4.jpg";
 
+const PHONE_DISPLAY = "+33 7 71 94 87 86";
+const PHONE_TEL = "+33771948786";
+const WHATSAPP_URL =
+  "https://wa.me/33771948786?text=" + encodeURIComponent("Hello KM Group, I would like to know more about your services.");
 
+// The four areas named in the description; override with data.services
+const DEFAULT_SERVICES = [
+  { label: "Travel", icon: IoMdAirplane },
+  { label: "Logistics", icon: IoMdCube },
+  { label: "Education", icon: IoMdSchool },
+  { label: "Hospitality", icon: IoMdBed },
+];
 
-const UnchartedBoundlessSection = ({data}) => {
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, ease: "easeOut", delay },
+  viewport: { once: true, margin: "-80px" },
+});
 
-  // console.log(data)
+const STYLES = `
+@keyframes about-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.about-float { animation: about-float 5s ease-in-out infinite; }
+.about-float-slow { animation: about-float 6.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .about-float, .about-float-slow { animation: none; } }
+`;
+
+const UnchartedBoundlessSection = ({ data }) => {
+  const description =
+    data?.description ||
+    "KM Group is a French-Tanzanian enterprise founded by Kai Maembe, a Tanzanian entrepreneur based in France. The group bridges two worlds—bringing global standards and local insight together to deliver trusted, people-centered services across travel, logistics, education, and hospitality.";
+  const subdescription =
+    data?.subdescription ||
+    "With operations rooted in both Tanzania and Europe, KM Group is built on cross-cultural experience, integrity, and a commitment to quality.";
+
+  const services = data?.services?.length
+    ? data.services.map((s, i) =>
+        typeof s === "string" ? { label: s, icon: DEFAULT_SERVICES[i % DEFAULT_SERVICES.length].icon } : s
+      )
+    : DEFAULT_SERVICES;
+
   return (
-    <section className="relative py-16 sm:py-24 lg:py-32 bg-white overflow-hidden">
+    <section className="relative isolate overflow-hidden bg-white py-16 sm:py-24 lg:py-28">
+      <style>{STYLES}</style>
+
+      {/* Soft decoration */}
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/4 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#000080]/[0.05] blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 -z-10 h-80 w-80 rounded-full bg-blue-400/10 blur-3xl" />
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="lg:grid lg:grid-cols-2 lg:gap-16 ">
-          
-          {/* Left Side: Image with rounded top-right and bottom-right corners */}
-          <div className="relative mb-12 lg:mb-0 lg:order-1"> {/* order-1 to place it on left on lg screens */}
-            <div className="relative w-full overflow-hidden rounded-tl-[100px] rounded-br-[100px] sm:rounded-tl-[150px] sm:rounded-br-[150px] aspect-[4/3] lg:aspect-[3/4] xl:aspect-[4/3] shadow-xl">
-              <img 
-                src={ data?.image || "https://res.cloudinary.com/dwkivuqts/image/upload/v1750398324/about_n1mhi4.jpg" }//
-                alt="Safari vehicle with elephants in the distance"
-                className="absolute inset-0 w-full h-full object-cover" 
+        <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
+          {/* ============ Image ============ */}
+          <motion.div {...fadeUp(0.1)} className="relative px-2 pb-10 pt-6 sm:px-6">
+            {/* Offset outline with the same signature corners */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-6 bottom-4 top-10 rounded-br-[100px] rounded-tl-[100px] border-2 border-[#000080]/15 sm:inset-x-10 sm:rounded-br-[150px] sm:rounded-tl-[150px]"
+              style={{ transform: "translate(18px, 18px)" }}
+            />
+            {/* Dot pattern */}
+            <div
+              aria-hidden="true"
+              className="absolute -top-2 right-0 hidden h-28 w-28 bg-[radial-gradient(#000080_1.5px,transparent_1.5px)] opacity-20 [background-size:14px_14px] sm:block"
+            />
+
+            <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-br-[100px] rounded-tl-[100px] shadow-[0_35px_70px_-25px_rgba(0,0,64,0.5)] sm:rounded-br-[150px] sm:rounded-tl-[150px] lg:aspect-[4/5] xl:aspect-[5/6]">
+              <img
+                src={data?.image || DEFAULT_IMAGE}
+                alt={data?.imageAlt || "KM Group: travel and tours between Tanzania and Europe"}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105"
               />
-            </div>
-            {/* Optional: Add a subtle overlay or border effect if desired, similar to the screenshot */}
-          </div>
-
-          {/* Right Side: Text Content */}
-          <div className="text-center lg:text-left lg:order-2"> {/* order-2 to place it on right on lg screens */}
-            {/* "Safari 360" Tag */}
-            <div className="mb-4">
-              <span className="inline-block px-4 py-1 rounded-full text-sm font-semibold text-gray-700 bg-gray-100">
-            { data?.title || "KM Group"}
-              </span>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#000040]/40 via-transparent to-transparent" />
             </div>
 
-            {/* Main Headline */}
-            {/* <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 mb-6 leading-tight">
-              Uncharted & Boundless
-            </h2> */}
-
-            {/* Description Paragraphs */}
-            <div className="space-y-6 text-xl text-gray-600 leading-relaxed max-w-xl lg:max-w-none mx-auto lg:mx-0">
-              <p>
-                {data?.description || 
-          "KM Group is a French-Tanzanian enterprise founded by Kai Maembe, a Tanzanian entrepreneur based in France. The group bridges two worlds—bringing global standards and local insight together to deliver trusted, people-centered services across travel, logistics, education, and hospitality."}
-<br/>
-<br/>
-{data?.subdescription||"With operations rooted in both Tanzania and Europe, KM Group is built on cross-cultural experience, integrity, and a commitment to quality."}
-              </p>
-
-                <div className="flex flex-col sm:flex-row items-center sm:items-center space-y-4 sm:space-y-0 sm:space-x-6 pt-6">
-              {/* Phone Number */}
-              <div className="flex items-center space-x-3 bg-white rounded-2xl px-6 py-4 shadow-lg border border-gray-100 hover:shadow-xl transition-shadow duration-300">
-                <div className="bg-[#000080] rounded-full p-3">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
+            {/* Floating card: two countries */}
+            <div className="about-float absolute -bottom-2 left-0 z-10 sm:left-2">
+              <div className="flex items-center gap-3 rounded-2xl bg-white p-3 pr-5 shadow-[0_25px_50px_-12px_rgba(0,0,64,0.45)] ring-1 ring-[#000080]/10">
+                <div className="flex -space-x-2">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#000080] text-xs font-bold text-white ring-2 ring-white">
+                    TZ
+                  </span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500 text-xs font-bold text-white ring-2 ring-white">
+                    FR
+                  </span>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Call experts</p>
-                  <p className="text-lg font-bold text-gray-900">+33 7 71 94 87 86</p>
+                  <p className="whitespace-nowrap text-sm font-bold leading-tight text-[#000080]">
+                    {data?.cardTitle || "Two homes, one team"}
+                  </p>
+                  <p className="whitespace-nowrap text-xs text-slate-500">
+                    {data?.cardText || "Tanzania & Europe"}
+                  </p>
                 </div>
               </div>
+            </div>
 
-              {/* Discover More Button */}
-              {/* <button className="group relative inline-flex items-center px-8 py-4 bg-gradient-to-r from-[#000080] to-orange-600 text-white font-semibold rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-amber-500/25 transform hover:-translate-y-1">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#000080] to-amber-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
-                <span className="relative z-10 mr-2 group-hover:mr-4 transition-all duration-300">Discover More</span>
-                <svg 
-                  className="relative z-10 w-5 h-5 transform group-hover:translate-x-2 transition-all duration-300" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
+            {/* Floating badge: founder */}
+            <div className="about-float-slow absolute right-0 top-0 z-10 sm:right-4">
+              <div className="rounded-2xl bg-[#000080] px-4 py-3 text-white shadow-[0_20px_40px_-12px_rgba(0,0,128,0.6)]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200">Founded by</p>
+                <p className="text-sm font-bold">{data?.founder || "Kai Maembe"}</p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* ============ Text ============ */}
+          <div className="text-center lg:text-left">
+            <motion.div {...fadeUp(0.05)}>
+              <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#000080]/[0.06] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#000080]/80">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#000080]" />
+                {data?.title || "KM Group"}
+              </span>
+            </motion.div>
+
+            <motion.h2
+              {...fadeUp(0.15)}
+              className="mb-6 font-roboto text-3xl font-black leading-tight tracking-tight text-[#000080] md:text-4xl"
+            >
+              {data?.heading || "Bridging Tanzania and Europe"}
+            </motion.h2>
+
+            <motion.div {...fadeUp(0.25)} className="mx-auto max-w-xl space-y-4 text-base leading-relaxed text-slate-600 md:text-lg lg:mx-0">
+              <p>{description}</p>
+              <p className="border-l-4 border-[#000080] pl-4 text-left font-medium text-[#000080]/85">
+                {subdescription}
+              </p>
+            </motion.div>
+
+            {/* Service pillars */}
+            <motion.ul {...fadeUp(0.35)} className="mx-auto mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4 lg:mx-0">
+              {services.map(({ label, icon: Icon = IoMdAirplane }) => (
+                <li
+                  key={label}
+                  className="group flex flex-col items-center gap-2 rounded-2xl bg-white p-4 text-center ring-1 ring-[#000080]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_30px_-15px_rgba(0,0,64,0.35)]"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </button> */}
-            </div>
-            </div>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#000080]/[0.07] text-[#000080] transition-colors group-hover:bg-[#000080] group-hover:text-white">
+                    <Icon className="text-xl" />
+                  </span>
+                  <span className="text-sm font-bold text-[#000080]">{label}</span>
+                </li>
+              ))}
+            </motion.ul>
+
+            {/* Contact actions */}
+            <motion.div
+              {...fadeUp(0.45)}
+              className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start"
+            >
+              <a
+                href={`tel:${PHONE_TEL}`}
+                className="group flex w-full items-center gap-4 rounded-2xl bg-white px-5 py-3.5 shadow-[0_15px_35px_-15px_rgba(0,0,64,0.35)] ring-1 ring-[#000080]/10 transition-all duration-300 hover:-translate-y-0.5 hover:ring-[#000080]/30 sm:w-auto"
+              >
+                <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#000080] text-white">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[#000080]/30 [animation-duration:2.5s]" />
+                  <IoMdCall className="relative text-xl" />
+                </span>
+                <span className="text-left">
+                  <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+                    Call our experts
+                  </span>
+                  <span className="block text-lg font-bold tabular-nums text-[#000080]">{PHONE_DISPLAY}</span>
+                </span>
+              </a>
+
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex w-full items-center justify-center gap-3 rounded-full border-2 border-[#000080] bg-[#000080] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_15px_35px_-12px_rgba(0,0,128,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:text-[#000080] sm:w-auto sm:text-base"
+              >
+                <span className="flex items-center gap-3 whitespace-nowrap">
+                  <FaWhatsapp className="text-lg" />
+                  Chat on WhatsApp
+                  <IoIosArrowForward className="transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </a>
+            </motion.div>
           </div>
         </div>
       </div>
     </section>
   );
-}
-
+};
 
 export default UnchartedBoundlessSection;
