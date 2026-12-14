@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Upload, Loader, Trash2 } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
-import { uploadToCloudinary } from '../../../utils/Clouddinaryupload.js';
+import { uploadToCloudinary } from '../../../utils/Cloudinaryupload.js';
 
 const HeroSectionForm = ({ heroForm, setHeroForm, onSave, isSaving }) => {
   const [isUploading, setIsUploading] = useState(false);
