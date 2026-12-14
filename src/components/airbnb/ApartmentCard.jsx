@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { MapPin, Users, CheckCircle2, XCircle, ArrowUpRight, CalendarClock } from "lucide-react";
-import { formatTZS } from "../../utils/currency";
+import { formatTZS } from "../../utils/Currency.js";
 
 const AUTOPLAY_MS = 4500;
 
